@@ -1,4 +1,3 @@
-
 package com.krikbuzz.KrikbuzzLive.config;
 
 import java.sql.Connection;
@@ -8,26 +7,26 @@ import java.sql.SQLException;
 public class DBConnection {
 
     private static final String URL =
-        "jdbc:mysql://localhost:3306/krikbuzz_live";
+        System.getenv("DB_URL");
 
-    private static final String USER = "root";
+    private static final String USER =
+        System.getenv("DB_USERNAME");
 
-    private static final String PASSWORD = "root";
+    private static final String PASSWORD =
+        System.getenv("DB_PASSWORD");
 
     public static Connection getConnection() throws SQLException {
 
-        try {
-            // Load MySQL JDBC Driver
-            Class.forName("com.mysql.cj.jdbc.Driver");
+        if (URL == null || USER == null || PASSWORD == null) {
+            throw new SQLException("Database environment variables are missing!");
+        }
 
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
             throw new SQLException("MySQL JDBC Driver not found!", e);
         }
 
-        return DriverManager.getConnection(
-            URL,
-            USER,
-            PASSWORD
-        );
+        return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 }
